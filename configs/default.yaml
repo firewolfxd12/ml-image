@@ -1,0 +1,33 @@
+seed: 42
+device: auto  # options: auto, cpu, cuda
+
+data:
+  root: data
+  batch_size: 128
+  num_workers: 4
+  valid_fraction: 0.1
+  augment: true
+  sample_limit: 10000
+
+training:
+  epochs: 20
+  lr: 0.001
+  weight_decay: 0.0005
+  label_smoothing: 0.0
+  gradient_clip: 1.0
+  log_dir: runs
+  checkpoint_dir: artifacts
+  scheduler_step_size: 10
+  scheduler_gamma: 0.5
+  early_stop_patience: 6
+
+model:
+  type: cnn  # options: cnn, transfer
+  dropout: 0.3
+  hidden_dim: 256
+  backbone_trainable: false
+
+embeddings:
+  sample_limit: 2000
+  perplexity: 30
+  n_components: 2
