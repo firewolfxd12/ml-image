@@ -2,7 +2,7 @@ seed: 42
 device: auto  # options: auto, cpu, cuda
 
 data:
-  root: data/processed
+  root: data/processed/processed
   batch_size: 128
   num_workers: 4
   valid_fraction: 0.1
