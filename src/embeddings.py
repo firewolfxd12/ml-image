@@ -14,10 +14,10 @@ from .models.transfer import TransferResNet
 from .utils import load_checkpoint, pick_device, set_seed
 
 
-def build_model(cfg: ExperimentConfig) -> torch.nn.Module:
+def build_model(cfg: ExperimentConfig, num_classes: int) -> torch.nn.Module:
     if cfg.model.type == "cnn":
-        return ConvNet(dropout=cfg.model.dropout, hidden_dim=cfg.model.hidden_dim)
-    return TransferResNet(dropout=cfg.model.dropout, hidden_dim=cfg.model.hidden_dim, train_backbone=cfg.model.backbone_trainable)
+        return ConvNet(num_classes=num_classes, dropout=cfg.model.dropout, hidden_dim=cfg.model.hidden_dim)
+    return TransferResNet(num_classes=num_classes, dropout=cfg.model.dropout, hidden_dim=cfg.model.hidden_dim, train_backbone=cfg.model.backbone_trainable)
 
 
 def gather_embeddings(model: torch.nn.Module, loader: torch.utils.data.DataLoader, device: torch.device, limit: int) -> Tuple[np.ndarray, np.ndarray]:
@@ -63,11 +63,11 @@ def main() -> None:
     if "config" in checkpoint:
         saved_type = checkpoint["config"].model.type
         cfg.model.type = saved_type
-    model = build_model(cfg)
+    _, _, test_loader, class_names = create_dataloaders(cfg)
+    model = build_model(cfg, len(class_names))
     model.load_state_dict(checkpoint["model_state"])
     model.to(device)
 
-    _, _, test_loader = create_dataloaders(cfg)
     features, labels = gather_embeddings(model, test_loader, device, cfg.embeddings.sample_limit)
     out_path = Path(cfg.training.checkpoint_dir) / f"{cfg.model.type}_embeddings.png"
     plot_tsne(features, labels, cfg, out_path)

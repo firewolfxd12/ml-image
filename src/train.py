@@ -14,11 +14,11 @@ from .models.transfer import TransferResNet
 from .utils import accuracy, pick_device, save_checkpoint, set_seed
 
 
-def build_model(cfg: ExperimentConfig) -> nn.Module:
+def build_model(cfg: ExperimentConfig, num_classes: int) -> nn.Module:
     if cfg.model.type == "cnn":
-        return ConvNet(dropout=cfg.model.dropout, hidden_dim=cfg.model.hidden_dim)
+        return ConvNet(num_classes=num_classes, dropout=cfg.model.dropout, hidden_dim=cfg.model.hidden_dim)
     if cfg.model.type == "transfer":
-        return TransferResNet(dropout=cfg.model.dropout, hidden_dim=cfg.model.hidden_dim, train_backbone=cfg.model.backbone_trainable)
+        return TransferResNet(num_classes=num_classes, dropout=cfg.model.dropout, hidden_dim=cfg.model.hidden_dim, train_backbone=cfg.model.backbone_trainable)
     raise ValueError(f"Unknown model type {cfg.model.type}")
 
 
@@ -64,8 +64,8 @@ def maybe_save_best(state: Dict, best_acc: float, current_acc: float, path: Path
 def train(cfg: ExperimentConfig) -> None:
     set_seed(cfg.seed)
     device = pick_device(cfg.device)
-    train_loader, valid_loader, test_loader = create_dataloaders(cfg)
-    model = build_model(cfg).to(device)
+    train_loader, valid_loader, test_loader, class_names = create_dataloaders(cfg)
+    model = build_model(cfg, len(class_names)).to(device)
     criterion = nn.CrossEntropyLoss(label_smoothing=cfg.training.label_smoothing)
     optimizer = optim.Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=cfg.training.lr, weight_decay=cfg.training.weight_decay)
     scheduler = optim.lr_scheduler.StepLR(optimizer, step_size=cfg.training.scheduler_step_size, gamma=cfg.training.scheduler_gamma)
@@ -109,7 +109,7 @@ def train(cfg: ExperimentConfig) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Train CNN and transfer learning models on CIFAR-10")
+    parser = argparse.ArgumentParser(description="Train CNN and transfer learning models on a custom image dataset")
     parser.add_argument("--config", type=str, default="configs/default.yaml")
     parser.add_argument("--model-type", type=str, choices=["cnn", "transfer"], help="Override model.type from config")
     return parser.parse_args()

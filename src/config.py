@@ -7,12 +7,15 @@ import yaml
 
 @dataclasses.dataclass
 class DataConfig:
-    root: str = "data"
+    root: str = "data/processed"
     batch_size: int = 128
     num_workers: int = 4
     valid_fraction: float = 0.1
     augment: bool = True
     sample_limit: int | None = 10000
+    image_size: int = 128
+    mean: tuple[float, float, float] = (0.485, 0.456, 0.406)
+    std: tuple[float, float, float] = (0.229, 0.224, 0.225)
 
 
 @dataclasses.dataclass

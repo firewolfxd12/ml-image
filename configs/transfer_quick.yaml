@@ -1,12 +1,15 @@
 seed: 42
 device: auto
 data:
-  root: data
+  root: data/processed
   batch_size: 128
   num_workers: 4
   valid_fraction: 0.1
   augment: true
   sample_limit: 10000
+  image_size: 128
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
 training:
   epochs: 6
   lr: 0.0005

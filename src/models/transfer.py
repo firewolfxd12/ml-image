@@ -1,5 +1,3 @@
-from typing import Tuple
-
 import torch
 from torch import nn
 from torchvision import models
@@ -9,8 +7,6 @@ class TransferResNet(nn.Module):
     def __init__(self, num_classes: int = 10, dropout: float = 0.3, hidden_dim: int = 256, train_backbone: bool = False):
         super().__init__()
         backbone = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
-        backbone.conv1 = nn.Conv2d(3, 64, kernel_size=3, stride=1, padding=1, bias=False)
-        backbone.maxpool = nn.Identity()
         self.feature_extractor = nn.Sequential(*(list(backbone.children())[:-2]))
         self.avgpool = nn.AdaptiveAvgPool2d((1, 1))
         self.head = nn.Sequential(
